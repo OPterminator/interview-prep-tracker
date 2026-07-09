@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Prep Tracker — Java / LLD / HLD Sprint</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --bg-card:#ffffff; --text:#1a1a1a; --text-dim:#5b5b5b;
+    --border:#e3e2de; --accent:#b5533c; --accent-soft:#f1e2dd;
+    --p0:#b5533c; --p1:#9a7b2f; --p2:#5b6b58; --done:#3f6b4f; --done-bg:#e9f1ec;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 1px 8px rgba(0,0,0,0.03);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#151412; --bg-card:#1d1c19; --text:#ece8e2; --text-dim:#a39d92;
+      --border:#332f29; --accent:#e0785d; --accent-soft:#3a2a24;
+      --p0:#e0785d; --p1:#d4ac4a; --p2:#8fae95; --done:#7fbd94; --done-bg:#1e2c22;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 1px 12px rgba(0,0,0,0.25);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+  }
+  .wrap{max-width:880px; margin:0 auto; padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  h1{font-size:1.6rem; margin:0 0 6px; letter-spacing:-0.01em;}
+  .subtitle{color:var(--text-dim); font-size:0.95rem; margin:0 0 20px;}
+  .meta-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;}
+  .badge{
+    font-size:0.72rem; font-weight:600; padding:4px 10px; border-radius:999px;
+    border:1px solid var(--border); color:var(--text-dim); background:var(--bg-card);
+  }
+  .progress-card{
+    background:var(--bg-card); border:1px solid var(--border); border-radius:14px;
+    padding:16px 18px; box-shadow:var(--shadow); margin-bottom:28px;
+  }
+  .progress-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;}
+  .progress-top span:first-child{font-weight:600; font-size:0.9rem;}
+  .progress-top span:last-child{font-size:0.85rem; color:var(--text-dim);}
+  .bar-track{height:8px; background:var(--border); border-radius:999px; overflow:hidden;}
+  .bar-fill{height:100%; width:0%; background:var(--accent); border-radius:999px; transition:width .3s ease;}
+  .reset-btn{
+    margin-top:12px; font-size:0.78rem; color:var(--text-dim); background:none; border:1px solid var(--border);
+    border-radius:8px; padding:5px 10px; cursor:pointer;
+  }
+  .reset-btn:hover{color:var(--text); border-color:var(--text-dim);}
+
+  h2.section-title{font-size:1.05rem; margin:36px 0 14px; padding-bottom:8px; border-bottom:1px solid var(--border);}
+
+  table{width:100%; border-collapse:collapse; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:var(--shadow);}
+  thead th{
+    text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--text-dim); padding:10px 12px; border-bottom:1px solid var(--border); background:var(--accent-soft);
+  }
+  tbody td{padding:12px; border-bottom:1px solid var(--border); font-size:0.88rem; vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.day-cell{font-weight:600; white-space:nowrap;}
+  td.date-cell{color:var(--text-dim); white-space:nowrap;}
+
+  .day-block{
+    background:var(--bg-card); border:1px solid var(--border); border-radius:14px;
+    padding:18px 20px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .day-block h3{margin:0 0 2px; font-size:1rem;}
+  .day-block .day-sub{color:var(--text-dim); font-size:0.82rem; margin:0 0 14px;}
+  ul.checklist{list-style:none; margin:0; padding:0;}
+  ul.checklist li{margin-bottom:9px;}
+  ul.checklist label{
+    display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-size:0.9rem;
+  }
+  ul.checklist input[type=checkbox]{
+    margin-top:3px; width:16px; height:16px; accent-color:var(--accent); flex-shrink:0; cursor:pointer;
+  }
+  ul.checklist label span.item-text{flex:1;}
+  ul.checklist input:checked + span.item-text{color:var(--text-dim); text-decoration:line-through;}
+  .tag{
+    display:inline-block; font-size:0.65rem; font-weight:700; padding:1px 6px; border-radius:5px;
+    margin-left:6px; vertical-align:middle; letter-spacing:.02em;
+  }
+  .tag.p0{color:#fff; background:var(--p0);}
+  .tag.p1{color:#fff; background:var(--p1);}
+  .tag.p2{color:#fff; background:var(--p2);}
+
+  .legend{display:flex; gap:16px; flex-wrap:wrap; font-size:0.78rem; color:var(--text-dim); margin:10px 0 20px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend .dot{width:9px; height:9px; border-radius:50%;}
+  .legend .dot.p0{background:var(--p0);} .legend .dot.p1{background:var(--p1);} .legend .dot.p2{background:var(--p2);}
+
+  .beyond{
+    background:var(--accent-soft); border:1px solid var(--border); border-radius:14px;
+    padding:18px 20px; margin-top:32px; font-size:0.88rem;
+  }
+  .beyond h2{margin-top:0; font-size:1.05rem; border:none; padding:0;}
+  .beyond ul{margin:8px 0 0; padding-left:20px;}
+  footer{margin-top:40px; color:var(--text-dim); font-size:0.78rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Java / LLD / HLD Interview Sprint</h1>
+    <p class="subtitle">4-day intensive (Jul 9 → Jul 12, 2026) to cover the highest-yield topics first, inside a 2-week job search push.</p>
+    <div class="meta-row">
+      <span class="badge">Start: Thu Jul 9, 2026</span>
+      <span class="badge">Round 2 topics start: Mon Jul 13, 2026</span>
+      <span class="badge">P0 = must-know</span>
+    </div>
+  </header>
+
+  <div class="progress-card">
+    <div class="progress-top">
+      <span>Overall progress</span>
+      <span id="progress-count">0 / 0 done</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+    <button class="reset-btn" id="reset-btn">Reset all checkmarks</button>
+  </div>
+
+  <h2 class="section-title">Timetable — 4 Days</h2>
+  <table>
+    <thead>
+      <tr><th>Day</th><th>Date</th><th>Focus</th><th>Priority Topics</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="day-cell">Day 1</td>
+        <td class="date-cell">Thu Jul 9 (evening)</td>
+        <td>Java Basics Core</td>
+        <td>OOP pillars, Collections internals, Exceptions</td>
+      </tr>
+      <tr>
+        <td class="day-cell">Day 2</td>
+        <td class="date-cell">Fri Jul 10</td>
+        <td>Concurrency + Java 8 → LLD Foundations</td>
+        <td>Threads/Executors, Streams, SOLID, core patterns</td>
+      </tr>
+      <tr>
+        <td class="day-cell">Day 3</td>
+        <td class="date-cell">Sat Jul 11</td>
+        <td>LLD Practice</td>
+        <td>More patterns + 2 full LLD problems end-to-end</td>
+      </tr>
+      <tr>
+        <td class="day-cell">Day 4</td>
+        <td class="date-cell">Sun Jul 12</td>
+        <td>HLD Foundations + Practice</td>
+        <td>Scalability/caching/DB/queues + 2 HLD problems</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">Checklist</h2>
+  <div class="legend">
+    <span><span class="dot p0"></span>P0 — asked almost every round, know cold</span>
+    <span><span class="dot p1"></span>P1 — commonly asked, know well</span>
+    <span><span class="dot p2"></span>P2 — good to have if time allows</span>
+  </div>
+
+  <div class="day-block" data-day="1">
+    <h3>Day 1 — Java Basics Core</h3>
+    <p class="day-sub">Thu Jul 9 · ~3 hrs</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox" data-id="d1-1"><span class="item-text">OOP pillars: encapsulation, inheritance, polymorphism (compile-time vs runtime), abstraction<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-2"><span class="item-text">Interfaces vs abstract classes; default/static/private interface methods<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-3"><span class="item-text">equals()/hashCode()/toString() contract, why breaking it breaks HashMap/HashSet<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-4"><span class="item-text">Immutability: how to build an immutable class, String pool, String vs StringBuilder vs StringBuffer<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-5"><span class="item-text">Collections: ArrayList vs LinkedList, HashMap internals (buckets, treeify at 8, resize/rehash)<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-6"><span class="item-text">HashSet/TreeSet/LinkedHashSet, TreeMap/LinkedHashMap, Comparable vs Comparator<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-7"><span class="item-text">Exceptions: checked vs unchecked, try-with-resources, custom exceptions, finally semantics<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d1-8"><span class="item-text">Generics basics: bounded types, wildcards (? extends / ? super)<span class="tag p2">P2</span></span></label></li>
+    </ul>
+  </div>
+
+  <div class="day-block" data-day="2">
+    <h3>Day 2 — Concurrency + Java 8 → LLD Foundations</h3>
+    <p class="day-sub">Fri Jul 10 · ~7 hrs (morning: Java, afternoon/evening: LLD)</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox" data-id="d2-1"><span class="item-text">Thread lifecycle, Runnable vs Thread, synchronized (method vs block), wait/notify/notifyAll<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-2"><span class="item-text">volatile vs synchronized, Atomic classes (AtomicInteger etc.), race conditions & deadlocks<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-3"><span class="item-text">java.util.concurrent: ExecutorService/thread pools, Future, CountDownLatch, Semaphore, ConcurrentHashMap<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-4"><span class="item-text">Java 8: Streams (map/filter/reduce/collect), Lambdas, functional interfaces, method references, Optional<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-5"><span class="item-text">SOLID principles — one concrete example per letter you can explain fast<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-6"><span class="item-text">UML class-diagram basics: association vs aggregation vs composition, inheritance arrows<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-7"><span class="item-text">Design patterns set 1: Singleton (thread-safe), Factory, Abstract Factory, Builder<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d2-8"><span class="item-text">When to use composition over inheritance — be ready to justify it in an LLD answer<span class="tag p1">P1</span></span></label></li>
+    </ul>
+  </div>
+
+  <div class="day-block" data-day="3">
+    <h3>Day 3 — LLD Practice</h3>
+    <p class="day-sub">Sat Jul 11 · full day</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox" data-id="d3-1"><span class="item-text">Design patterns set 2: Strategy, Observer, Decorator, Adapter<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-2"><span class="item-text">Design patterns set 3: State, Command, Chain of Responsibility<span class="tag p2">P2</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-3"><span class="item-text">LLD problem: Parking Lot — requirements → classes → relationships → code<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-4"><span class="item-text">LLD problem: Elevator System<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-5"><span class="item-text">LLD problem: LRU Cache (design + implement, not just LeetCode-solve)<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-6"><span class="item-text">LLD problem: Splitwise (expense sharing) or BookMyShow (movie ticket booking)<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d3-7"><span class="item-text">Practice narrating your approach out loud in &lt;5 min before jumping to code<span class="tag p1">P1</span></span></label></li>
+    </ul>
+  </div>
+
+  <div class="day-block" data-day="4">
+    <h3>Day 4 — HLD Foundations + Practice</h3>
+    <p class="day-sub">Sun Jul 12 · full day</p>
+    <ul class="checklist">
+      <li><label><input type="checkbox" data-id="d4-1"><span class="item-text">Scalability: vertical vs horizontal scaling, stateless services, statelessness for scaling out<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-2"><span class="item-text">Load balancing: round robin, least connections, consistent hashing<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-3"><span class="item-text">Caching: cache-aside/write-through/write-back, eviction policies, CDN basics, Redis use cases<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-4"><span class="item-text">Databases: SQL vs NoSQL trade-offs, indexing, replication, sharding/partitioning, CAP theorem<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-5"><span class="item-text">Message queues: Kafka vs RabbitMQ, pub-sub, async processing, when to decouple with a queue<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-6"><span class="item-text">API design: REST conventions, pagination, rate limiting, idempotency keys<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-7"><span class="item-text">HLD problem: URL Shortener — full walkthrough (requirements, capacity estimate, schema, diagram)<span class="tag p0">P0</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-8"><span class="item-text">HLD problem: Rate Limiter (token bucket / sliding window)<span class="tag p1">P1</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-9"><span class="item-text">HLD problem (stretch): News Feed or Chat System design<span class="tag p2">P2</span></span></label></li>
+      <li><label><input type="checkbox" data-id="d4-10"><span class="item-text">End-of-sprint review: redo whichever P0 item felt shakiest today<span class="tag p1">P1</span></span></label></li>
+    </ul>
+  </div>
+
+  <div class="beyond">
+    <h2>Beyond Day 4 (rest of the 2-week window)</h2>
+    <ul>
+      <li>Mon–Wed (Jul 13–15): full mock interviews (1 LLD + 1 HLD/day), fill gaps flagged in this checklist.</li>
+      <li>Run applications and outreach in parallel using your career-ops pipeline — don't pause the search while prepping.</li>
+      <li>Thu–Fri (Jul 16–17): revisit weakest P0 topics only; avoid new material this late.</li>
+    </ul>
+  </div>
+
+  <footer>Progress is saved locally in your browser (localStorage) — no account needed. Reset anytime with the button above.</footer>
+</div>
+
+<script>
+  const checkboxes = document.querySelectorAll('ul.checklist input[type=checkbox]');
+  const countEl = document.getElementById('progress-count');
+  const fillEl = document.getElementById('bar-fill');
+  const STORAGE_KEY = 'interview-prep-tracker-v1';
+
+  function loadState(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function saveState(state){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function updateProgress(){
+    const total = checkboxes.length;
+    const done = document.querySelectorAll('ul.checklist input[type=checkbox]:checked').length;
+    countEl.textContent = done + ' / ' + total + ' done';
+    fillEl.style.width = (total ? (done/total*100) : 0) + '%';
+  }
+
+  const state = loadState();
+  checkboxes.forEach(cb => {
+    const id = cb.dataset.id;
+    if(state[id]) cb.checked = true;
+    cb.addEventListener('change', () => {
+      const s = loadState();
+      s[id] = cb.checked;
+      saveState(s);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if(!confirm('Reset all checkmarks?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    checkboxes.forEach(cb => cb.checked = false);
+    updateProgress();
+  });
+</script>
+</body>
+</html>
